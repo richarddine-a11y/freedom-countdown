@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>חופשי — Freedom Countdown</title>
+  <meta name="description" content="Counting down to retirement — December 7, 2027">
+  <meta name="theme-color" content="#5B1E2C">
+
+  <!-- PWA / iOS -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="חופשי">
+  <link rel="apple-touch-icon" href="icon-192.png">
+
+  <!-- PWA manifest -->
+  <link rel="manifest" href="manifest.json">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --parchment:    #F2E5C6;
+      --parchment-2:  #E6D4A8;
+      --wine:         #5B1E2C;
+      --wine-mid:     #7A2D3E;
+      --gold:         #B8891E;
+      --gold-light:   #D4AA48;
+      --ink:          #261208;
+      --ink-mid:      #4A2C14;
+      --ink-faded:    #7A5C3C;
+    }
+
+    html, body {
+      height: 100%;
+      height: 100dvh;
+    }
+
+    body {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      background-color: var(--parchment);
+      color: var(--ink);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: env(safe-area-inset-top, 1rem) 1.5rem env(safe-area-inset-bottom, 1rem);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Parchment radial warmth */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%,   rgba(184,137,30,0.10) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 50% at 50% 100%,  rgba(91,30,44,0.08)  0%, transparent 70%),
+        radial-gradient(ellipse 100% 80% at 50% 50%,  rgba(242,229,198,0)   0%, rgba(230,212,168,0.35) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Outer decorative border */
+    .frame {
+      position: fixed;
+      inset: 10px;
+      border: 1px solid var(--gold);
+      opacity: 0.30;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .frame::before {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border: 0.5px solid var(--gold);
+      opacity: 0.5;
+    }
+
+    /* Corner ornaments */
+    .corner {
+      position: fixed;
+      width: 28px;
+      height: 28px;
+      z-index: 1;
+      opacity: 0.50;
+    }
+    .corner svg { width: 100%; height: 100%; }
+    .corner.tl { top: 14px;    left: 14px; }
+    .corner.tr { top: 14px;    right: 14px;   transform: scaleX(-1); }
+    .corner.bl { bottom: 14px; left: 14px;    transform: scaleY(-1); }
+    .corner.br { bottom: 14px; right: 14px;   transform: scale(-1); }
+
+    /* ── Main layout ── */
+    .content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    /* ── Top ornament ── */
+    .top-ornament {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 1.1rem;
+      opacity: 0.55;
+    }
+    .orn-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--gold));
+    }
+    .orn-line.rev { background: linear-gradient(to left, transparent, var(--gold)); }
+    .orn-diamond {
+      width: 6px; height: 6px;
+      background: var(--gold);
+      transform: rotate(45deg);
+    }
+
+    /* ── Hebrew quote ── */
+    .quote-block {
+      text-align: center;
+      direction: rtl;
+      margin-bottom: 0.35rem;
+    }
+    .hebrew-line {
+      font-family: 'Frank Ruhl Libre', serif;
+      font-size: clamp(1.05rem, 4.5vw, 1.25rem);
+      font-weight: 400;
+      color: var(--wine-mid);
+      line-height: 1.85;
+      letter-spacing: 0.02em;
+    }
+    .hebrew-line .em {
+      font-weight: 700;
+      color: var(--wine);
+    }
+
+    .attribution {
+      direction: ltr;
+      font-size: 0.70rem;
+      font-style: italic;
+      letter-spacing: 0.10em;
+      color: var(--ink-faded);
+      margin-top: 0.2rem;
+      text-transform: uppercase;
+    }
+
+    /* ── Mid divider ── */
+    .mid-divider {
+      width: 80%;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 1.1rem 0;
+      opacity: 0.45;
+    }
+    .mid-divider .ml { flex: 1; height: 0.5px; background: var(--gold); }
+    .mid-divider .star { font-size: 0.7rem; color: var(--gold); }
+
+    /* ── Days hero ── */
+    .days-hero {
+      text-align: center;
+    }
+    #days {
+      font-family: 'Frank Ruhl Libre', serif;
+      font-size: clamp(5.5rem, 22vw, 8rem);
+      font-weight: 900;
+      color: var(--wine);
+      line-height: 0.88;
+      letter-spacing: -0.02em;
+      text-shadow: 2px 4px 12px rgba(91,30,44,0.18);
+      display: block;
+      min-width: 3ch;
+    }
+    .days-word {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.80rem;
+      font-weight: 300;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--ink-faded);
+      margin-top: 0.3rem;
+    }
+
+    /* ── HMS row ── */
+    .hms-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 0.1rem;
+      margin-top: 1.1rem;
+    }
+    .hms-unit { text-align: center; min-width: 58px; }
+    .hms-num {
+      font-family: 'Frank Ruhl Libre', serif;
+      font-size: clamp(1.7rem, 7vw, 2.2rem);
+      font-weight: 500;
+      color: var(--wine-mid);
+      line-height: 1;
+      display: block;
+    }
+    .hms-lbl {
+      font-size: 0.55rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-faded);
+      margin-top: 0.15rem;
+    }
+    .hms-colon {
+      font-family: 'Frank Ruhl Libre', serif;
+      font-size: 1.9rem;
+      color: var(--gold);
+      opacity: 0.65;
+      padding: 0 0.05rem 0.2rem;
+      line-height: 1;
+    }
+
+    /* ── Bottom divider ── */
+    .bottom-divider {
+      width: 80%;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 1.2rem 0 1.0rem;
+      opacity: 0.40;
+    }
+    .bottom-divider .bl { flex: 1; height: 0.5px; background: var(--gold); }
+    .bottom-divider .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--gold); }
+
+    /* ── English gloss ── */
+    .english-gloss {
+      text-align: center;
+      max-width: 300px;
+    }
+    .gloss-main {
+      font-size: clamp(0.85rem, 3.2vw, 0.95rem);
+      font-style: italic;
+      color: var(--ink-mid);
+      line-height: 1.65;
+    }
+    .gloss-punch {
+      font-style: normal;
+      font-weight: 600;
+      color: var(--wine);
+      font-size: clamp(0.90rem, 3.4vw, 1.0rem);
+    }
+
+    .date-line {
+      font-family: 'Frank Ruhl Libre', serif;
+      font-size: clamp(0.9rem, 3.5vw, 1.05rem);
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin-top: 0.8rem;
+    }
+    .org-line {
+      font-size: 0.60rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ink-faded);
+      opacity: 0.65;
+      margin-top: 0.3rem;
+    }
+
+    /* ── Animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .content > * {
+      animation: fadeUp 0.7s ease both;
+    }
+    .top-ornament   { animation-delay: 0.05s; }
+    .quote-block    { animation-delay: 0.15s; }
+    .attribution    { animation-delay: 0.20s; }
+    .mid-divider    { animation-delay: 0.28s; }
+    .days-hero      { animation-delay: 0.38s; }
+    .hms-row        { animation-delay: 0.48s; }
+    .bottom-divider { animation-delay: 0.55s; }
+    .english-gloss  { animation-delay: 0.62s; }
+
+    @keyframes secPulse {
+      0%   { opacity: 1; }
+      30%  { opacity: 0.55; }
+      100% { opacity: 1; }
+    }
+    .sec-tick { animation: secPulse 0.35s ease; }
+
+    /* ── Done state ── */
+    .done-message {
+      display: none;
+      text-align: center;
+    }
+    .done-message .mazal {
+      font-family: 'Frank Ruhl Libre', serif;
+      font-size: 2.8rem;
+      font-weight: 900;
+      color: var(--wine);
+      direction: rtl;
+    }
+    .done-message .mazal-en {
+      font-size: 1.1rem;
+      font-style: italic;
+      color: var(--ink-mid);
+      margin-top: 0.5rem;
+    }
+    body.done .countdown-group { display: none; }
+    body.done .done-message    { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- Decorative frame corners -->
+  <div class="frame"></div>
+  <div class="corner tl"><svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 26 L2 2 L26 2" stroke="#B8891E" stroke-width="1.2" fill="none"/><circle cx="2" cy="2" r="2" fill="#B8891E"/></svg></div>
+  <div class="corner tr"><svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 26 L2 2 L26 2" stroke="#B8891E" stroke-width="1.2" fill="none"/><circle cx="2" cy="2" r="2" fill="#B8891E"/></svg></div>
+  <div class="corner bl"><svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 26 L2 2 L26 2" stroke="#B8891E" stroke-width="1.2" fill="none"/><circle cx="2" cy="2" r="2" fill="#B8891E"/></svg></div>
+  <div class="corner br"><svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 26 L2 2 L26 2" stroke="#B8891E" stroke-width="1.2" fill="none"/><circle cx="2" cy="2" r="2" fill="#B8891E"/></svg></div>
+
+  <div class="content">
+
+    <div class="top-ornament">
+      <div class="orn-line rev"></div>
+      <div class="orn-diamond"></div>
+      <div class="orn-line"></div>
+    </div>
+
+    <div class="quote-block">
+      <div class="hebrew-line">לֹא עָלֶיךָ הַמְּלָאכָה לִגְמֹר</div>
+      <div class="hebrew-line">וְ<span class="em">לֹא אַתָּה בֶן חוֹרִין לִבָּטֵל מִמֶּנָּה</span></div>
+    </div>
+    <div class="attribution">Pirkei Avot 2:16 · Rabbi Tarfon</div>
+
+    <div class="mid-divider">
+      <div class="ml"></div>
+      <span class="star">✦</span>
+      <div class="ml"></div>
+      <span class="star">✦</span>
+      <div class="ml"></div>
+    </div>
+
+    <!-- Countdown group (hidden on done) -->
+    <div class="countdown-group" style="width:100%;display:flex;flex-direction:column;align-items:center;">
+      <div class="days-hero">
+        <span id="days">—</span>
+        <div class="days-word">days</div>
+      </div>
+
+      <div class="hms-row">
+        <div class="hms-unit">
+          <span class="hms-num" id="hours">--</span>
+          <div class="hms-lbl">hours</div>
+        </div>
+        <div class="hms-colon">:</div>
+        <div class="hms-unit">
+          <span class="hms-num" id="minutes">--</span>
+          <div class="hms-lbl">min</div>
+        </div>
+        <div class="hms-colon">:</div>
+        <div class="hms-unit">
+          <span class="hms-num" id="seconds">--</span>
+          <div class="hms-lbl">sec</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shown on retirement day -->
+    <div class="done-message">
+      <div class="mazal">מַזָּל טוֹב</div>
+      <div class="mazal-en">Now you are free to desist.</div>
+    </div>
+
+    <div class="bottom-divider">
+      <div class="bl"></div>
+      <div class="dot"></div>
+      <div class="bl"></div>
+    </div>
+
+    <div class="english-gloss">
+      <div class="gloss-main">
+        "It is not your duty to finish the work,<br>
+        nor are you free to desist from it —<br>
+        <span class="gloss-punch">until December 7, 2027.</span>"
+      </div>
+      <div class="date-line">December 7, 2027</div>
+      <div class="org-line">National Archives and Records Administration</div>
+    </div>
+
+  </div><!-- .content -->
+
+  <script>
+    // Target: December 7, 2027 at 9:00 AM local time
+    const RETIREMENT = new Date('2027-12-07T09:00:00');
+
+    const $days    = document.getElementById('days');
+    const $hours   = document.getElementById('hours');
+    const $minutes = document.getElementById('minutes');
+    const $seconds = document.getElementById('seconds');
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    let prevSec = -1;
+
+    function tick() {
+      const now  = new Date();
+      const diff = RETIREMENT - now;
+
+      if (diff <= 0) {
+        document.body.classList.add('done');
+        return;
+      }
+
+      const days    = Math.floor(diff / 86400000);
+      const hours   = Math.floor((diff % 86400000) / 3600000);
+      const minutes = Math.floor((diff % 3600000)  / 60000);
+      const seconds = Math.floor((diff % 60000)    / 1000);
+
+      $days.textContent    = days.toLocaleString();
+      $hours.textContent   = pad(hours);
+      $minutes.textContent = pad(minutes);
+
+      if (seconds !== prevSec) {
+        $seconds.textContent = pad(seconds);
+        $seconds.classList.remove('sec-tick');
+        void $seconds.offsetWidth;      // force reflow
+        $seconds.classList.add('sec-tick');
+        prevSec = seconds;
+      }
+    }
+
+    tick();
+    setInterval(tick, 250);
+
+    // Register service worker for PWA offline support
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
