@@ -1,4 +1,4 @@
-const CACHE = 'freedom-v1';
+const CACHE = 'freedom-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -21,8 +21,18 @@ self.addEventListener('activate', e => {
   self.clients.claim();
 });
 
+// Network-first so edits to the app show up right away;
+// the cache is the offline fallback.
 self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
   e.respondWith(
-    caches.match(e.request).then(cached => cached || fetch(e.request))
+    fetch(e.request)
+      .then(res => {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(e.request, copy));
+        return res;
+      })
+      .catch(() => caches.match(e.request))
   );
 });
+
