@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <title>חופשי — Freedom Countdown</title>
-  <meta name="description" content="Counting down to retirement — December 7, 2027">
+  <meta name="description" content="Counting down to retirement — December 31, 2027">
   <meta name="theme-color" content="#5B1E2C">
 
   <!-- PWA / iOS -->
@@ -229,6 +229,50 @@
       line-height: 1;
     }
 
+    /* ── Office days ── */
+    .office-days {
+      margin-top: 1.3rem;
+      padding: 0.6rem 1.4rem 0.55rem;
+      border: 0.5px solid rgba(184,137,30,0.55);
+      background: rgba(255,248,230,0.35);
+      text-align: center;
+      position: relative;
+    }
+    .office-days::before, .office-days::after {
+      content: '';
+      position: absolute;
+      width: 5px; height: 5px;
+      background: var(--gold);
+      transform: rotate(45deg);
+      top: 50%;
+      margin-top: -2.5px;
+    }
+    .office-days::before { left: -3px; }
+    .office-days::after  { right: -3px; }
+    #office {
+      font-family: 'Frank Ruhl Libre', serif;
+      font-size: clamp(1.9rem, 8vw, 2.4rem);
+      font-weight: 700;
+      color: var(--wine);
+      line-height: 1;
+      display: block;
+    }
+    .office-lbl {
+      font-size: 0.62rem;
+      letter-spacing: 0.20em;
+      text-transform: uppercase;
+      color: var(--ink-mid);
+      margin-top: 0.25rem;
+    }
+    .office-note {
+      font-size: 0.58rem;
+      font-style: italic;
+      letter-spacing: 0.04em;
+      color: var(--ink-faded);
+      margin-top: 0.2rem;
+      line-height: 1.35;
+    }
+
     /* ── Bottom divider ── */
     .bottom-divider {
       width: 80%;
@@ -290,6 +334,7 @@
     .mid-divider    { animation-delay: 0.28s; }
     .days-hero      { animation-delay: 0.38s; }
     .hms-row        { animation-delay: 0.48s; }
+    .countdown-group { animation-delay: 0.38s; }
     .bottom-divider { animation-delay: 0.55s; }
     .english-gloss  { animation-delay: 0.62s; }
 
@@ -318,7 +363,7 @@
       color: var(--ink-mid);
       margin-top: 0.5rem;
     }
-    body.done .countdown-group { display: none; }
+    body.done .countdown-group { display: none !important; }
     body.done .done-message    { display: block; }
   </style>
 </head>
@@ -376,6 +421,12 @@
           <div class="hms-lbl">sec</div>
         </div>
       </div>
+
+      <div class="office-days">
+        <span id="office">—</span>
+        <div class="office-lbl">days in the office</div>
+        <div class="office-note">approx. · weekdays, less federal holidays<br>and one vacation day every two weeks</div>
+      </div>
     </div>
 
     <!-- Shown on retirement day -->
@@ -394,19 +445,77 @@
       <div class="gloss-main">
         "It is not your duty to finish the work,<br>
         nor are you free to desist from it —<br>
-        <span class="gloss-punch">until December 7, 2027.</span>"
+        <span class="gloss-punch">until December 31, 2027.</span>"
       </div>
-      <div class="date-line">December 7, 2027</div>
+      <div class="date-line">December 31, 2027</div>
       <div class="org-line">National Archives and Records Administration</div>
     </div>
 
   </div><!-- .content -->
 
   <script>
-    // Target: December 7, 2027 at 9:00 AM local time
-    const RETIREMENT = new Date('2027-12-07T09:00:00');
+    // Target: December 31, 2027 at 9:00 AM local time
+    const RETIREMENT = new Date('2027-12-31T09:00:00');
+
+    // ==OFFICE-START==
+    // Office-day estimate: Mon–Fri, minus U.S. federal holidays (with the
+    // Saturday→Friday / Sunday→Monday observed-day rule), minus one
+    // vacation day for every two weeks (14 calendar days) remaining.
+    const WORKDAY_ENDS_HOUR = 17;   // today counts only until 5:00 PM
+
+    function ymd(d) { return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); }
+
+    function nthWeekday(year, month, weekday, n) {
+      const offset = (weekday - new Date(year, month, 1).getDay() + 7) % 7;
+      return new Date(year, month, 1 + offset + (n - 1) * 7);
+    }
+    function lastWeekday(year, month, weekday) {
+      const last = new Date(year, month + 1, 0);
+      return new Date(year, month, last.getDate() - ((last.getDay() - weekday + 7) % 7));
+    }
+    function observed(d) {
+      const dow = d.getDay();
+      if (dow === 6) return new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
+      if (dow === 0) return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+      return d;
+    }
+    function federalHolidays(year) {
+      return [
+        observed(new Date(year, 0, 1)),   // New Year's Day
+        nthWeekday(year, 0, 1, 3),        // Martin Luther King Jr. Day
+        nthWeekday(year, 1, 1, 3),        // Washington's Birthday
+        lastWeekday(year, 4, 1),          // Memorial Day
+        observed(new Date(year, 5, 19)),  // Juneteenth
+        observed(new Date(year, 6, 4)),   // Independence Day
+        nthWeekday(year, 8, 1, 1),        // Labor Day
+        nthWeekday(year, 9, 1, 2),        // Columbus Day
+        observed(new Date(year, 10, 11)), // Veterans Day
+        nthWeekday(year, 10, 4, 4),       // Thanksgiving
+        observed(new Date(year, 11, 25))  // Christmas
+      ];
+    }
+
+    function officeDaysLeft(now, target) {
+      const holidays = new Set();
+      for (let y = now.getFullYear(); y <= target.getFullYear() + 1; y++) {
+        federalHolidays(y).forEach(h => holidays.add(ymd(h)));
+      }
+      let start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      if (now.getHours() >= WORKDAY_ENDS_HOUR) start.setDate(start.getDate() + 1);
+      const end = new Date(target.getFullYear(), target.getMonth(), target.getDate()); // retirement day itself excluded
+
+      let weekdays = 0, calendar = 0;
+      for (let d = new Date(start); d < end; d.setDate(d.getDate() + 1)) {
+        calendar++;
+        const dow = d.getDay();
+        if (dow !== 0 && dow !== 6 && !holidays.has(ymd(d))) weekdays++;
+      }
+      return Math.max(0, Math.round(weekdays - calendar / 14));
+    }
+    // ==OFFICE-END==
 
     const $days    = document.getElementById('days');
+    const $office  = document.getElementById('office');
     const $hours   = document.getElementById('hours');
     const $minutes = document.getElementById('minutes');
     const $seconds = document.getElementById('seconds');
@@ -430,6 +539,7 @@
       const seconds = Math.floor((diff % 60000)    / 1000);
 
       $days.textContent    = days.toLocaleString();
+      $office.textContent  = '≈ ' + officeDaysLeft(now, RETIREMENT).toLocaleString();
       $hours.textContent   = pad(hours);
       $minutes.textContent = pad(minutes);
 
@@ -449,6 +559,10 @@
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
+  </script>
+</body>
+</html>
+
   </script>
 </body>
 </html>
